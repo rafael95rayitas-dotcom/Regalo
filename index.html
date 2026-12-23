@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paquete navideño</title>
+<style>
+/* ========= COLORES: edita solo estos ========= */
+:root{
+  --fondo:#14343b;   /* noche */
+  --papel:#fbfdfc;   /* tarjetas */
+  --tinta:#14262b;   /* texto en tarjetas */
+  --rojo:#c8323c;    /* listón y botones */
+  --dorado:#f0c45a;  /* detalles */
+  --claro:#e8f3f1;   /* texto sobre el fondo */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--fondo);color:var(--claro);font-family:system-ui,-apple-system,Roboto,sans-serif}
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.app{position:relative;height:100%;height:100dvh;max-width:420px;margin:auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 12px)}
+
+/* Progreso */
+.progreso{display:flex;gap:6px;align-items:center;font-size:.85rem;font-variant-numeric:tabular-nums}
+.progreso i{flex:1;height:5px;border-radius:3px;background:#ffffff30;transition:background .4s}
+.progreso i.on{background:var(--dorado)}
+.progreso span{margin-left:6px}
+
+/* Vistas y transición */
+main{position:relative;flex:1;min-height:0}
+.vista{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateY(24px);
+  transition:opacity .4s,transform .4s,visibility .4s}
+.vista.activa{opacity:1;visibility:visible;transform:none}
+.centro{margin:auto 0;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+h1{font-size:1.5rem;line-height:1.25}
+
+/* Botones */
+button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+.btn{width:100%;padding:15px;border-radius:12px;background:var(--rojo);color:#fff;font-weight:700;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.atras{align-self:center;background:none;color:var(--claro);padding:10px 20px;text-decoration:underline}
+.atras[hidden]{display:block;visibility:hidden}
+button:focus-visible{outline:3px solid var(--dorado);outline-offset:2px}
+
+/* Caja */
+.caja{position:relative;width:150px;height:150px;margin-top:30px}
+.base,.tapa{position:absolute;background:var(--rojo)}
+.base{inset:36px 8px 0;border-radius:0 0 10px 10px}
+.tapa{top:10px;left:0;right:0;height:34px;border-radius:7px;box-shadow:0 5px 0 #0003;transition:transform .45s}
+.base::after,.tapa::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:22px;margin-left:-11px;background:var(--dorado)}
+.tapa::before{content:"";position:absolute;bottom:100%;left:50%;width:30px;height:18px;margin-left:-30px;
+  border:7px solid var(--dorado);border-radius:50% 50% 0;box-shadow:30px 0 0 -7px transparent}
+.moño{position:absolute;bottom:100%;left:50%;width:30px;height:18px;border:7px solid var(--dorado);border-radius:50% 50% 50% 0}
+.abriendo .tapa{transform:translateY(-38px) rotate(-12deg)}
+.abriendo .base{animation:sacude .4s}
+@keyframes sacude{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+
+/* Tarjetas */
+.tarjeta{width:100%;background:var(--papel);color:var(--tinta);border-radius:14px;padding:22px;text-align:left}
+.tarjeta h2{font-size:1.15rem;border-bottom:3px solid var(--tinta);padding-bottom:10px}
+dl div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #14262b22}
+dt{opacity:.65;flex:none}
+dd{font-weight:600;text-align:right}
+.certificado{border-top:12px solid var(--rojo);text-align:center}
+.certificado h2{border:0}
+.folio{font-size:1.7rem;font-weight:800;margin:6px 0 10px;color:var(--rojo)}
+.certificado dl{text-align:left}
+.sello{display:inline-block;margin-top:16px;padding:6px 14px;border:3px double var(--rojo);color:var(--rojo);font-weight:700;transform:rotate(-5deg)}
+.saludo{font-size:1.15rem;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<div class="app">
+  <div class="progreso" aria-live="polite"><i></i><i></i><i></i><i></i><span id="paso">1/4</span></div>
+
+  <main>
+    <!-- VISTA 1: CAJA -->
+    <section class="vista activa">
+      <div class="centro">
+        <div class="caja" id="caja" aria-hidden="true"><div class="base"></div><div class="tapa"><span class="moño"></span></div></div>
+        <h1>Regalo entregado</h1>
+        <button class="btn" id="abrir">Tocar para abrir</button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: MANUAL (edita los textos entre etiquetas) -->
+    <section class="vista">
+      <div class="centro">
+        <article class="tarjeta">
+          <h2>Manual de usuario</h2>
+          <dl>
+            <div><dt>Nombre</dt><dd>Gumersindo</dd></div>
+            <div><dt>Nivel de abrigo</dt><dd>Alto (abrazable)</dd></div>
+            <div><dt>Función</dt><dd>Lucir adorable</dd></div>
+            <div><dt>Advertencia</dt><dd>Si lo dejas en la cama, reclama espacio como si pagara renta</dd></div>
+          </dl>
+        </article>
+        <button class="btn" data-ir="2">Ver certificado</button>
+      </div>
+    </section>
+
+    <!-- VISTA 3: CERTIFICADO -->
+    <section class="vista">
+      <div class="centro">
+        <article class="tarjeta certificado">
+          <h2>Certificado de adopcion</h2>
+          <p class="folio">FOLIO #Gumersindo</p>
+          <dl>
+            <div><dt>Fecha</dt><dd>23 de diciembre de 2026</dd></div>
+            <div><dt>Estado</dt><dd>Feliz por ser adoptado</dd></div>
+          </dl>
+          <span class="sello">Adoptado</span>
+        </article>
+        <button class="btn" data-ir="3">Siguiente</button>
+      </div>
+    </section>
+
+    <!-- VISTA 4: PALABRAS FINALES -->
+    <section class="vista">
+      <div class="centro">
+        <div class="tarjeta">
+          <!-- ✏️✏️✏️ ESCRIBE TU SALUDO AQUÍ (solo cambia el texto dentro del <p>) ✏️✏️✏️ -->
+          <p class="saludo">¡Feliz Navidad! vale, espero te guste el peluche lo vi solito en la maquina de peluches y pense que te gustaria y gracias por apartarme agua, y siii soy chocoso poq no me gusta la jamaica jaja</p>
+          <!-- ✏️✏️✏️ FIN DEL SALUDO ✏️✏️✏️ -->
+        </div>
+        <button class="btn" data-ir="0">Volver a empezar</button>
+      </div>
+    </section>
+  </main>
+
+  <button class="atras" id="atras" hidden>Atrás</button>
+</div>
+
+<script>
+/* ===== Navegación (no necesitas editar esto) ===== */
+const vistas = document.querySelectorAll('.vista');
+const barras = document.querySelectorAll('.progreso i');
+const caja = document.getElementById('caja');
+const atras = document.getElementById('atras');
+const abrir = document.getElementById('abrir');
+let actual = 0, temporizador;
+
+function ir(n){
+  clearTimeout(temporizador);
+  actual = n;
+  vistas.forEach((v,i)=>v.classList.toggle('activa', i===n));
+  barras.forEach((b,i)=>b.classList.toggle('on', i<=n));
+  document.getElementById('paso').textContent = (n+1)+'/4';
+  atras.hidden = n===0;
+  vistas[n].scrollTop = 0;
+  if(n===0){ caja.classList.remove('abriendo'); abrir.disabled = false; }
+}
+abrir.onclick = ()=>{
+  abrir.disabled = true;               // evita el doble toque
+  caja.classList.add('abriendo');
+  temporizador = setTimeout(()=>ir(1), 650);
+};
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(+b.dataset.ir));
+atras.onclick = ()=>ir(actual-1);
+ir(0);
+
+/* ===== Nieve suave ===== */
+const lienzo = document.getElementById('nieve'), ctx = lienzo.getContext('2d');
+const COPOS = 45;   // cantidad de copos
+let copos = [];
+function medir(){ lienzo.width = innerWidth; lienzo.height = innerHeight; }
+addEventListener('resize', medir); medir();
+for(let i=0;i<COPOS;i++) copos.push({x:Math.random(), y:Math.random(), r:1+Math.random()*2});
+function nevar(){
+  ctx.clearRect(0,0,lienzo.width,lienzo.height);
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  copos.forEach(c=>{
+    c.y = (c.y + c.r*0.0004) % 1;
+    ctx.beginPath();
+    ctx.arc(c.x*lienzo.width + Math.sin(c.y*12)*8, c.y*lienzo.height, c.r, 0, 7);
+    ctx.fill();
+  });
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(nevar);
+}
+nevar();
+</script>
+</body>
+</html>
